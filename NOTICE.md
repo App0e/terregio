@@ -4,7 +4,7 @@ Terregio is a modified version of **PTerrain** by Henrik Engström
 (<https://github.com/henrike586/pterrain>), copyright (C) 2026 Henrik Engström,
 licensed under the GNU General Public License v3.0 or later.
 
-Terregio modifications are copyright (C) 2026 App0e and are distributed under the
+Terregio modifications are copyright (C) 2026 Adam Appleton, and are distributed under the
 same licence (see `LICENSE`).
 
 Main changes from PTerrain (from 2026-11-27):
