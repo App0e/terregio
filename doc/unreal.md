@@ -7,8 +7,8 @@ This workflow is **optional**. Use it when you want to import a **Site + surroun
 ## Summary
 
 1. In Blender, generate the terrain using **Site + surroundings**. See [First terrain in Blender](../README.md#first-terrain-in-blender).
-2. Click **Export for Unreal** and choose an empty output folder.
-   Terregio writes one FBX file per chunk and LOD, the chunk textures, `terregio_unreal.json`, `georef.json`, `ATTRIBUTION.txt`, and `terregio_import.py`.
+2. Click **Export for Unreal** and choose an output folder.
+   Terregio makes a new folder inside it, named after the site. In that folder, Terregio writes one FBX file per chunk and LOD, the chunk textures, `terregio_unreal.json`, `georef.json`, `ATTRIBUTION.txt`, and `terregio_import.py`.
 3. In the Unreal editor, enable the **Python Editor Script Plugin** (and optionally **GeoReferencing**), then run `terregio_import.py` on that folder from the Output Log.
    The script imports each chunk as one Static Mesh with its LODs, builds the shared materials, configures collision, and spawns one actor per chunk.
 4. On **PC VR** or **PC and console (Nanite)** targets, you can also tick **Site as Landscape (PC)** during export to build an Unreal Landscape for the walkable site with a default material (`M_<Slug>_Landscape`). See [Site as Landscape (PC)](#site-as-landscape-pc).
@@ -72,6 +72,28 @@ If you upgrade an existing level from a version 1 import to version 2, delete th
 - `--no-materials`: skip building and assigning materials (and disable FBX materials on v1).
 - `--always-loaded`: in a World Partition level, mark spawned terrain actors as not spatially loaded (version 2 applies this only to actors spawned in the current run).
 - `--rebuild-masters`: rebuild `/Game/Terregio/Materials/MF_Terregio_Layer` and `M_Terregio_Terrain` in place, in that order. This discards hand edits to both assets. The script removes their tags, checks that each graph is empty before adding nodes, and stops before touching any chunk if nodes remain.
+- `--no-dynamic-shadow`: (version 2) turn **Dynamic Shadow** off on the terrain actors. This applies to new actors and to actors already in the level. Use this option with baked lighting, where a dynamic terrain shadow does not agree with the baked shadow. Do not use it with fully dynamic lighting, because the terrain then casts no shadow. In a World Partition level, load the whole terrain region first, because the script cannot change unloaded actors.
+
+### Upgrade from Terregio 0.6.3 or earlier
+
+A master material from Terregio 0.6.3 or earlier has graph version 1. Terregio 0.6.4 uses graph version 2.
+
+1. Export the terrain again from Blender with Terregio 0.6.4. Use a new output folder, or tick **Overwrite**. An export from 0.6.3 or earlier contains the old import script.
+2. In Unreal, run the `terregio_import.py` of the new export folder, with `--folder` set to that folder. If your first import used `--dest`, use the same `--dest`.
+   Without the same `--dest`, the script makes a second set of assets in the default folder.
+   The script stops at the old master and changes nothing.
+3. Run the same command again with `--rebuild-masters`.
+
+CAUTION: Do not use `--rebuild-masters` if you must keep hand edits to `MF_Terregio_Layer` or `M_Terregio_Terrain`. The rebuild discards them.
+
+The rebuild keeps the settings on `MI_<Slug>_Terrain`. The new switches stay off on that instance until you turn them on. See [Unreal materials](./materials.md).
+
+### What to expect during an import
+
+- The script logs `Terregio: chunk 12 of 66, <chunk>` for each chunk.
+- A first import is slow, because Unreal compresses every texture. In one test with 66 chunks and 260 textures, a first import took about 37 minutes. Later imports use the Derived Data Cache again.
+- Interchange logs `No smoothing group information was found` for each FBX file. This warning is expected. The files contain custom split normals, and the script imports them.
+- The engine logs `GeoReferencingSystem actor not found` when the script looks for an actor before it adds one. This line is expected.
 
 ### Interrupted imports (version 2)
 
@@ -113,7 +135,7 @@ The script trusts an existing asset only if its `TerregioImport` metadata tag ho
 3. Imports LOD1+ files with `StaticMeshEditorSubsystem.import_lod`.
 4. Sets LOD screen sizes from the manifest with `set_lod_screen_sizes`.
 5. Disables Nanite on the mesh, or enables it when `root.nanite` is `true` (keeping `100 %` fallback triangles on ring 0).
-6. Removes simple collision, sets **Collision Complexity** to **Use Complex Collision As Simple**, and sets **LOD For Collision** (default: LOD1 for site chunks, coarsest LOD for context chunks).
+6. Removes simple collision, sets **Collision Complexity** to **Use Complex Collision As Simple**, and sets **LOD For Collision** (default: LOD0 for the walkable rings 0 and 1, coarsest LOD for the rings farther out).
 7. Imports chunk textures (`T_<chunk>_D`, `_N`, `_M0`, `_M1`) with per-role and per-platform settings, updates `Photo`, `NormalMap`, `Mask0`, `Mask1`, and `UseNormalMap` on `MI_<chunk>`, and assigns `MI_<chunk>` to slot 0 of `SM_<chunk>`.
 8. Spawns Static Mesh Actors at manifest locations with static mobility in outliner folder `Terregio/<Slug>/L<ring>` and actor tags `Terregio` and `TerregioChunk:<chunk>`.
 9. Configures level georeferencing when `root.georef` is present and `--no-spawn` is not set.
@@ -123,10 +145,11 @@ The script trusts an existing asset only if its `TerregioImport` metadata tag ho
 When a version 2 manifest includes `root.georef` (in the `local-enu` frame, or legacy `orthographic` / omitted frame) and `--no-spawn` is not set, `terregio_import.py` configures georeferencing:
 
 - **Plugin enabled, no `GeoReferencingSystem` in level**: spawns one `GeoReferencingSystem` actor at `(0, 0, 0)`, sets **Planet Shape** to **Round Planet**, turns **Origin at Planet Center** and **Origin Location in Projected CRS** off, sets **Origin Latitude**, **Origin Longitude**, and **Origin Altitude** (`origin.ellipsoidal_height_m`, falling back to orthometric `origin.height_m` with a note if missing), calls `apply_settings()`, and verifies `engine_to_geographic(0, 0, 0)` within `1e-6` degrees and `1 m` altitude before tagging the actor `TerregioGeoref`. If the check fails, it removes the spawned actor and logs a note.
+- **Projected CRS**: a new actor gets the WGS 84 UTM zone of the origin as **Projected CRS** (for example `EPSG:32611`). This replaces the engine default `EPSG:32631`. If the script cannot set the value, a note gives the CRS to enter by hand. The script uses the regular six-degree zones. It does not apply the special zones of Norway and Svalbard.
 - **World Composition**: if the level uses World Composition (or the setting cannot be read) and no loaded level has a `GeoReferencingSystem`, the script adds none and logs a note so you do not create a duplicate across sublevels.
 - **Existing `GeoReferencingSystem`**: leaves it untouched and logs a note if its origin differs by more than `1e-6` degrees or `1 m`, or uses **Origin at Planet Center**.
 - **Plugin disabled**: logs a note and continues without aborting the import.
-- **Coordinate alignment**: terrain actors and vertices are in a local ENU frame in centimeters (`+X` east, `+Y` south / `-Y` north, `+Z` up), matching Unreal's Round Planet surface tangent frame. For terrain that lines up with Cesium or other georeferenced content in Unreal, generate with **Earth curvature** on and **Refraction** set to `0`.
+- **Coordinate alignment**: terrain actors and vertices are in a local ENU frame in centimetres (`+X` east, `+Y` south / `-Y` north, `+Z` up), matching Unreal's Round Planet surface tangent frame. For terrain that lines up with Cesium or other georeferenced content in Unreal, generate with **Earth curvature** on and **Refraction** set to `0`.
 
 ### LOD screen sizes
 
@@ -134,7 +157,7 @@ Unreal switches LODs by screen size, not distance. Terregio computes the screen 
 
 ### Collision
 
-**Use Complex Collision As Simple** tests queries against the triangle mesh of the chosen collision LOD, which suits walking on terrain. Site chunks use LOD1 by default (`12 cm` error bound with default settings). Set **Site collision LOD** to `0` in the export options for the exact LOD0 surface. Complex-as-simple meshes cannot simulate physics, which is expected for static terrain.
+**Use Complex Collision As Simple** tests queries against the triangle mesh of the chosen collision LOD, which suits walking on terrain. Rings 0 and 1 use LOD0 by default. People walk there, and the collision surface must match the visible surface. On steep terrain, a coarser LOD can put the collision surface metres away from the visible ground. To save collision memory, set **Walkable collision LOD** to `1` in the export options (`12 cm` error bound on the site with default settings). On the **PC and console (Nanite)** target, collision uses the Nanite fallback mesh. The script keeps all the triangles in the fallback mesh on ring 0 only. Rebuild the navigation mesh after you place or re-import the terrain. Complex-as-simple meshes cannot simulate physics, which is expected for static terrain.
 
 ## Advice for Quest 3
 
@@ -144,6 +167,9 @@ Unreal switches LODs by screen size, not distance. Terregio computes the screen 
 - For one walkable site, a level without World Partition is simplest. In a World Partition level, pass `--always-loaded` so horizon chunks stay loaded, and load the whole terrain region before running `--spawn-missing`.
 - If you keep terrain spatially loaded in World Partition, place context rings (`L01` and outward) in a Merged Mesh or Simplified Mesh HLOD layer and keep the site (`L00`) out of it.
 - Custom split normals come from the full-resolution surface, so coarse LODs keep fine shading. Use static or stationary lighting, or a baked sky, as usual for Quest.
+- **Baked lighting**: put a **Lightmass Importance Volume** around the walkable site. Set **Indirect Lighting Quality** to 4 or more and **Static Lighting Level Scale** to 1. Lower quality shows the chunk borders as seams. GPU Lightmass is faster than CPU Lightmass for a terrain of this size. Import with `--no-dynamic-shadow`.
+- **Sky**: with **Mobile HDR** off, **Sky Atmosphere** renders black on Quest. Use a sky sphere mesh (for example `BP_Sky_Sphere`).
+- `UseLandformRock` and `UseAntiTiling` add texture lookups, so the script leaves them off on Quest 3. See [Unreal materials](./materials.md#meta-quest-3-quest3).
 
 ## Target "PC and console (Nanite)"
 

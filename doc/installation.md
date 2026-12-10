@@ -8,7 +8,7 @@
 ## 1. Download the Terregio `.zip` file
 
 1. Open the [Releases](https://github.com/App0e/terregio/releases) page.
-2. Download `terregio-0.6.3.zip`.
+2. Download `terregio-0.6.4.zip`.
 3. Keep the file zipped for **Install from Disk**.
 
 ## 2. Allow online access in Blender
@@ -24,7 +24,7 @@ To click **Generate**, enable **Allow Online Access** in Blender. This setting a
 1. In **Preferences**, open **Get Extensions** or **Add-ons**.
 2. Click the drop-down arrow (**v**) in the top-right corner of the preferences panel.
 3. Choose **Install from Disk…**.
-4. Select `terregio-0.6.3.zip` and click **Install from Disk**.
+4. Select `terregio-0.6.4.zip` and click **Install from Disk**.
 5. Make sure that **Terregio** is enabled (ticked) in **Add-ons**.
 
 ## 4. Open the Terregio panel and run a first test

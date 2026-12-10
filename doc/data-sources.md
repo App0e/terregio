@@ -27,7 +27,7 @@ To supply your own fallback imagery outside national coverage:
    The fallback accepts PNG, JPEG, and WebP tiles.
 3. Leave **Fallback imagery URL** blank to disable the fallback.
 
-Configure a fallback URL only if the provider's terms permit downloading tiles, storing them in a local cache, and exporting any textures you plan to create. Terregio 0.6.3 does not include a legacy Google Maps satellite tile URL. For Google Maps tile restrictions, see the [Google Maps Map Tiles API Policies](https://developers.google.com/maps/documentation/tile/policies).
+Configure a fallback URL only if the provider's terms permit downloading tiles, storing them in a local cache, and exporting any textures you plan to create. Terregio 0.6.4 does not include a legacy Google Maps satellite tile URL. For Google Maps tile restrictions, see the [Google Maps Map Tiles API Policies](https://developers.google.com/maps/documentation/tile/policies).
 
 ## Local elevation files
 

@@ -1,10 +1,10 @@
 # Tutorial 6: PC/Nanite builds and how Terregio budgets work
 
-This tutorial explains how **PC and console (Nanite)** handles geometry and texture budgets in Terregio 0.6.3, including how to disable budget-driven simplification without promising an "unlimited" mode that does not exist.
+This tutorial explains how **PC and console (Nanite)** handles geometry and texture budgets in Terregio 0.6.4, including how to disable budget-driven simplification without promising an "unlimited" mode that does not exist.
 
 ## There is no "unlimited" budget switch
 
-Terregio 0.6.3 does not have an "unlimited" toggle for triangles or chunks. Instead, budgets work through three separate controls:
+Terregio 0.6.4 does not have an "unlimited" toggle for triangles or chunks. Instead, budgets work through three separate controls:
 
 1. **Tris** (`budget_triangles`): an editable integer (minimum `10,000`, slider soft maximum `20,000,000`). You can type a larger integer up to Blender's 32-bit integer limit. **PC and console (Nanite)** fills this with `8,000,000` as a memory and file-size guard.
 2. **Chunks** (`budget_chunks`): an editable integer (minimum `1`, slider soft maximum `5,000`). You can type a larger integer. **PC and console (Nanite)** fills this with `2,000`.

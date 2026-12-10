@@ -13,7 +13,7 @@ Main changes from PTerrain (from 2026-11-27):
 - National high-resolution orthophoto sources.
 - Chunked output for real-time engines, per-chunk textures, glTF export.
 
-The Terregio source for this version is in the [release archive](https://github.com/App0e/terregio/releases/download/v0.6.3/terregio-0.6.3-source.zip).
+The Terregio source for this version is in the [release archive](https://github.com/App0e/terregio/releases/download/v0.6.4/terregio-0.6.4-source.zip).
 
 Data downloaded by Terregio is subject to each provider's own licence. See [Data sources](doc/data-sources.md).
 

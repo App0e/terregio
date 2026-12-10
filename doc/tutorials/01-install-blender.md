@@ -9,8 +9,8 @@ This tutorial shows how to install the Terregio extension in Blender 5.0 or late
 
 ## Step 1: Download the extension archive
 
-1. Open the [Terregio 0.6.3 release page](https://github.com/App0e/terregio/releases/tag/v0.6.3).
-2. Download `terregio-0.6.3.zip` to a folder on your computer.
+1. Open the [Terregio 0.6.4 release page](https://github.com/App0e/terregio/releases/tag/v0.6.4).
+2. Download `terregio-0.6.4.zip` to a folder on your computer.
 3. Keep the file zipped. Blender installs the `.zip` archive directly.
 
 ## Step 2: Enable online access in Blender
@@ -27,7 +27,7 @@ Terregio downloads terrain and imagery from public servers. You must enable netw
 1. In **Preferences**, open **Get Extensions** or **Add-ons**.
 2. Click the drop-down arrow (**v**) in the top-right corner of the panel.
 3. Select **Install from Disk…**.
-4. Select `terregio-0.6.3.zip` and click **Install from Disk**.
+4. Select `terregio-0.6.4.zip` and click **Install from Disk**.
 5. Open **Add-ons** and make sure that **Terregio** is ticked.
 6. Close **Preferences**.
 
